@@ -23,7 +23,7 @@ app.get("/api/rates", async (req, res) => {
     }
 
     if (!process.env.METALS_API_KEY) {
-        return res.status(500).json({ error: "METALS_API_KEY is missing from .env" });
+        return res.status(500).json({ error: "METALS_API_KEY is missing in Render Environment Variables" });
     }
 
     const isTN = TN_CITIES.has(city.toLowerCase());
@@ -36,7 +36,11 @@ app.get("/api/rates", async (req, res) => {
     }
 
     try {
-        const headers = { "x-api-key": process.env.METALS_API_KEY };
+        const headers = {
+            "x-api-key": process.env.METALS_API_KEY,
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0"
+        };
         const base = "https://workspace." + "nebulaapi.com";
 
         const [goldResponse, silverResponse] = await Promise.all([
@@ -46,7 +50,7 @@ app.get("/api/rates", async (req, res) => {
 
         if (!goldResponse.ok || !silverResponse.ok) {
             return res.status(502).json({
-                error: "Unable to retrieve metal prices. Check your API account and city."
+                error: `API returned status ${goldResponse.status} / ${silverResponse.status}`
             });
         }
 
@@ -65,8 +69,10 @@ app.get("/api/rates", async (req, res) => {
         res.json(data);
 
     } catch (error) {
-        console.error("Rate API error:", error.message);
-        res.status(500).json({ error: "Unable to connect to price service." });
+        console.error("Rate API error:", error);
+        res.status(500).json({
+            error: "Price service error: " + (error.cause?.code || error.message)
+        });
     }
 });
 
