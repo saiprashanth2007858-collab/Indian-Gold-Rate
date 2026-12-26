@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India Gold Rate | Live Bullion Terminal</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #090909; color: #fff; font-family: Arial, sans-serif; }
+header {
+    padding: 22px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #332710;
+}
+.logo { color: #d4af37; font-size: 24px; font-weight: bold; }
+nav a { color: #ddd; text-decoration: none; margin-left: 22px; }
+.live-ticker {
+    background: #12100a;
+    border-bottom: 1px solid #4a3916;
+    padding: 12px 7%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    font-size: 14px;
+}
+.ticker-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    color: #4ade80;
+}
+.dot {
+    width: 9px;
+    height: 9px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 1.2s infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+.ticker-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+.ticker-val {
+    font-weight: bold;
+    color: #e2bd55;
+    transition: color 0.3s;
+}
+.flash-up { color: #4ade80 !important; }
+.flash-down { color: #f87171 !important; }
+.hero { text-align: center; padding: 45px 15px 25px; }
+.hero h1 { color: #e2bd55; font-size: 38px; margin-bottom: 10px; }
+.hero p { color: #aaa; line-height: 1.6; }
+.container { max-width: 1100px; margin: auto; padding: 20px; }
+.section-title { color: #e2bd55; margin: 30px 0 15px; }
+select {
+    width: 100%;
+    padding: 13px;
+    background: #171717;
+    color: white;
+    border: 1px solid #8d702b;
+    border-radius: 7px;
+    margin: 8px 0 14px;
+    font-size: 15px;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+.card {
+    background: linear-gradient(145deg, #191919, #101010);
+    border: 1px solid #5e4920;
+    border-radius: 12px;
+    padding: 25px;
+}
+.card h3 { color: #d4af37; margin-bottom: 15px; }
+.price { font-size: 28px; font-weight: bold; margin-bottom: 8px; color: #fff; }
+.muted { color: #999; font-size: 13px; line-height: 1.5; }
+.sub-detail { color: #bfa048; font-size: 12px; margin-top: 8px; }
+.status-bar { margin-top: 18px; color: #bbb; font-size: 13px; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #141414;
+    border: 1px solid #5e4920;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+th, td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid #2b2210;
+    font-size: 15px;
+}
+th { background: #1c180e; color: #d4af37; font-weight: bold; }
+tr:last-child td { border-bottom: none; }
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #999;
+    border-top: 1px solid #332710;
+    margin-top: 70px;
+}
+@media (max-width: 600px) {
+    th, td { padding: 10px; font-size: 13px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">✦ INDIA GOLD RATE</div>
+    <nav>
+        <a href="#rates">City Rates</a>
+        <a href="#table">8g & 10g Table</a>
+    </nav>
+</header>
+
+<div class="live-ticker">
+    <div class="ticker-badge">
+        <span class="dot"></span>
+        <span id="wsStatus">CONNECTING LIVE SPOT...</span>
+    </div>
+    <div class="ticker-items">
+        <div>Spot Gold (24K/g): <span class="ticker-val" id="liveGoldGram">Waiting for tick...</span></div>
+        <div>Spot Silver (1g): <span class="ticker-val" id="liveSilverGram">Waiting for tick...</span></div>
+        <div class="muted" id="liveClock"></div>
+    </div>
+</div>
+
+<section class="hero">
+    <h1>India Gold & Silver Rates</h1>
+    <p>Real-time international bullion spot feed + official Indian city rates.</p>
+</section>
+
+<main class="container">
+
+    <h2 class="section-title">Select Your City</h2>
+    <select id="city" onchange="loadRates()">
+        <optgroup label="Tamil Nadu">
+            <option value="Chennai">Chennai</option>
+            <option value="Coimbatore">Coimbatore</option>
+            <option value="Pollachi">Pollachi</option>
+            <option value="Tiruppur">Tiruppur</option>
+            <option value="Erode">Erode</option>
+            <option value="Madurai">Madurai</option>
+            <option value="Trichy">Trichy</option>
+            <option value="Salem">Salem</option>
+            <option value="Tirunelveli">Tirunelveli</option>
+            <option value="Thanjavur">Thanjavur</option>
+            <option value="Vellore">Vellore</option>
+        </optgroup>
+        <optgroup label="Other Metro Cities">
+            <option value="Bangalore">Bangalore</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Kolkata">Kolkata</option>
+        </optgroup>
+    </select>
+
+    <h2 class="section-title" id="rates">Official Retail Rates in <span id="cityTitle">Chennai</span></h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>24K Gold</h3>
+            <div class="price" id="price24k">Loading...</div>
+            <p class="muted">Per gram (Excl. GST)</p>
+            <p class="sub-detail" id="sub24k"></p>
+        </div>
+
+        <div class="card">
+            <h3>22K Gold</h3>
+            <div class="price" id="price22k">Loading...</div>
+            <p class="muted">Per gram (916 Standard)</p>
+            <p class="sub-detail" id="sub22k"></p>
+        </div>
+
+        <div class="card">
+            <h3>18K Gold</h3>
+            <div class="price" id="price18k">Loading...</div>
+            <p class="muted">Per gram (750)</p>
+            <p class="sub-detail" id="sub18k"></p>
+        </div>
+
+        <div class="card">
+            <h3>Silver</h3>
+            <div class="price" id="priceSilver">Loading...</div>
+            <p class="muted">Per gram (Excl. GST)</p>
+            <p class="sub-detail" id="subSilver"></p>
+        </div>
+    </div>
+
+    <p class="status-bar" id="statusMsg">Fetching official city rates...</p>
+
+    <h2 class="section-title" id="table">Gold Weight Breakdown (Excl. GST)</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Weight</th>
+                <th>24K Gold</th>
+                <th>22K Gold (916)</th>
+                <th>18K Gold</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1 Gram</td>
+                <td id="t24_1">--</td>
+                <td id="t22_1">--</td>
+                <td id="t18_1">--</td>
+            </tr>
+            <tr>
+                <td>8 Grams (1 Sovereign / Pavan)</td>
+                <td id="t24_8">--</td>
+                <td id="t22_8">--</td>
+                <td id="t18_8">--</td>
+            </tr>
+            <tr>
+                <td>10 Grams</td>
+                <td id="t24_10">--</td>
+                <td id="t22_10">--</td>
+                <td id="t18_10">--</td>
+            </tr>
+        </tbody>
+    </table>
+
+</main>
+
+<footer>
+    <p>© 2026 India Gold Rate | Gold & Silver Information</p>
+    <p style="margin-top:10px">Spot ticker updates per second during market hours (Mon–Fri). Official city rates exclude 3% GST.</p>
+</footer>
+
+<script>
+const formatINR = (num) => "₹" + Number(num).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const TROY_OUNCE_GRAMS = 31.1034768;
+const IMPORT_DUTY_FACTOR = 1.06;
+
+let lastGold = 0;
+let lastSilver = 0;
+
+setInterval(() => {
+    document.getElementById("liveClock").innerText = new Date().toLocaleTimeString("en-IN", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+    }) + " IST";
+}, 1000);
+
+function flashElement(el, isUp) {
+    el.classList.remove("flash-up", "flash-down");
+    void el.offsetWidth;
+    el.classList.add(isUp ? "flash-up" : "flash-down");
+    setTimeout(() => el.classList.remove("flash-up", "flash-down"), 600);
+}
+
+async function initLiveTicker() {
+    try {
+        const res = await fetch("/api/live-config");
+        const { wsUrl, usdToInr } = await res.json();
+
+        if (!wsUrl) {
+            document.getElementById("wsStatus").innerText = "ADD FINNHUB_API_KEY IN .ENV FOR 1s TICKER";
+            return;
+        }
+
+        const socket = new WebSocket(wsUrl);
+
+        socket.addEventListener("open", () => {
+            document.getElementById("wsStatus").innerText = "LIVE SPOT STREAM (1s)";
+            socket.send(JSON.stringify({ type: "subscribe", symbol: "OANDA:XAU_USD" }));
+            socket.send(JSON.stringify({ type: "subscribe", symbol: "OANDA:XAG_USD" }));
+        });
+
+        socket.addEventListener("message", (event) => {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "trade" && Array.isArray(msg.data)) {
+                msg.data.forEach(trade => {
+                    const inrPerGram = (trade.p / TROY_OUNCE_GRAMS) * usdToInr * IMPORT_DUTY_FACTOR;
+
+                    if (trade.s === "OANDA:XAU_USD") {
+                        const el = document.getElementById("liveGoldGram");
+                        el.innerText = formatINR(inrPerGram);
+                        if (lastGold) flashElement(el, inrPerGram >= lastGold);
+                        lastGold = inrPerGram;
+                    }
+                    if (trade.s === "OANDA:XAG_USD") {
+                        const el = document.getElementById("liveSilverGram");
+                        el.innerText = formatINR(inrPerGram);
+                        if (lastSilver) flashElement(el, inrPerGram >= lastSilver);
+                        lastSilver = inrPerGram;
+                    }
+                });
+            }
+        });
+
+        socket.addEventListener("close", () => {
+            document.getElementById("wsStatus").innerText = "MARKET CLOSED / RECONNECTING";
+            setTimeout(initLiveTicker, 5000);
+        });
+    } catch (e) {
+        document.getElementById("wsStatus").innerText = "SPOT STREAM OFFLINE";
+    }
+}
+
+async function loadRates() {
+    const city = document.getElementById("city").value;
+    document.getElementById("cityTitle").innerText = city;
+    document.getElementById("statusMsg").innerText = "Updating official city rates...";
+
+    try {
+        const res = await fetch(`/api/rates?city=${encodeURIComponent(city)}`);
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || "Failed to load rates");
+
+        const g24 = data.gold?.gold24k;
+        const g22 = data.gold?.gold22k;
+        const g18 = data.gold?.gold18k;
+        const sil = data.silver?.silver;
+
+        document.getElementById("price24k").innerText = g24?.basePricePerGram ? formatINR(g24.basePricePerGram) : "--";
+        document.getElementById("sub24k").innerText = g24?.pricePerGram ? `Incl. 3% GST: ${formatINR(g24.pricePerGram)}` : "";
+
+        document.getElementById("price22k").innerText = g22?.basePricePerGram ? formatINR(g22.basePricePerGram) : "--";
+        document.getElementById("sub22k").innerText = g22?.pricePerGram ? `Incl. 3% GST: ${formatINR(g22.pricePerGram)}` : "";
+
+        document.getElementById("price18k").innerText = g18?.basePricePerGram ? formatINR(g18.basePricePerGram) : "--";
+        document.getElementById("sub18k").innerText = g18?.pricePerGram ? `Incl. 3% GST: ${formatINR(g18.pricePerGram)}` : "";
+
+        document.getElementById("priceSilver").innerText = sil?.basePricePerGram ? formatINR(sil.basePricePerGram) : "--";
+        document.getElementById("subSilver").innerText = sil?.pricePerKg ? `1 Kg (Incl. GST): ${formatINR(sil.pricePerKg)}` : "";
+
+        if (g24?.basePricePerGram) {
+            document.getElementById("t24_1").innerText = formatINR(g24.basePricePerGram);
+            document.getElementById("t24_8").innerText = formatINR(g24.basePricePerGram * 8);
+            document.getElementById("t24_10").innerText = formatINR(g24.basePricePerGram * 10);
+        }
+        if (g22?.basePricePerGram) {
+            document.getElementById("t22_1").innerText = formatINR(g22.basePricePerGram);
+            document.getElementById("t22_8").innerText = formatINR(g22.basePricePerGram * 8);
+            document.getElementById("t22_10").innerText = formatINR(g22.basePricePerGram * 10);
+        }
+        if (g18?.basePricePerGram) {
+            document.getElementById("t18_1").innerText = formatINR(g18.basePricePerGram);
+            document.getElementById("t18_8").innerText = formatINR(g18.basePricePerGram * 8);
+            document.getElementById("t18_10").innerText = formatINR(g18.basePricePerGram * 10);
+        }
+
+        const updated = new Date(data.updatedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("statusMsg").innerText = `Rate Date: ${data.date || "Today"} • Official rates for ${city} • Updated at ${updated}`;
+
+    } catch (err) {
+        document.getElementById("statusMsg").innerText = "⚠️ " + err.message;
+    }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    loadRates();
+    initLiveTicker();
+    setInterval(loadRates, 10 * 60 * 1000);
+});
+</script>
+
+</body>
+</html>
