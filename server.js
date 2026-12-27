@@ -98,6 +98,10 @@ app.get("/api/live-config", async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Website running at http://localhost:${PORT}`);
+const server = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Website running on port ${PORT}`);
 });
+
+server.keepAliveTimeout = 120 * 1000;
+server.headersTimeout = 120 * 1000;
+
