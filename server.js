@@ -15,6 +15,10 @@ const TN_CITIES = new Set([
 
 app.use(express.static(path.join(__dirname, "public")));
 
+app.get("/health", (req, res) => {
+    res.status(200).send("OK");
+});
+
 app.get("/api/rates", async (req, res) => {
     const city = String(req.query.city || "Chennai").trim();
 
@@ -38,19 +42,29 @@ app.get("/api/rates", async (req, res) => {
     try {
         const headers = {
             "x-api-key": process.env.METALS_API_KEY,
-            "Accept": "application/json",
-            "User-Agent": "Mozilla/5.0"
+            "Accept": "application/json"
         };
-        const base = "https://workspace." + "nebulaapi.com";
+        const base = "https://workspace.nebulaapi.com";
 
         const [goldResponse, silverResponse] = await Promise.all([
-            fetch(`${base}/gold_price?city=${encodeURIComponent(apiCity)}`, { headers }),
-            fetch(`${base}/silver_price?city=${encodeURIComponent(apiCity)}`, { headers })
+            fetch(`${base}/gold_price?city=${encodeURIComponent(apiCity)}`, {
+                headers,
+                signal: AbortSignal.timeout(8000)
+            }),
+            fetch(`${base}/silver_price?city=${encodeURIComponent(apiCity)}`, {
+                headers,
+                signal: AbortSignal.timeout(8000)
+            })
         ]);
 
         if (!goldResponse.ok || !silverResponse.ok) {
+            const goldErr = await goldResponse.text().catch(() => "");
+            const silverErr = await silverResponse.text().catch(() => "");
+            console.error("NebulaAPI error:", goldResponse.status, goldErr, silverResponse.status, silverErr);
+
             return res.status(502).json({
-                error: `API returned status ${goldResponse.status} / ${silverResponse.status}`
+                error: `Upstream API error (${goldResponse.status}/${silverResponse.status})`,
+                details: goldErr || silverErr
             });
         }
 
@@ -79,7 +93,9 @@ app.get("/api/rates", async (req, res) => {
 app.get("/api/live-config", async (req, res) => {
     try {
         let usdToInr = 85.50;
-        const fxRes = await fetch("https://open.er-api." + "com/v6/latest/USD");
+        const fxRes = await fetch("https://er-api.com", {
+            signal: AbortSignal.timeout(5000)
+        });
         if (fxRes.ok) {
             const fxData = await fxRes.json();
             if (fxData?.rates?.INR) {
@@ -89,7 +105,7 @@ app.get("/api/live-config", async (req, res) => {
 
         res.json({
             wsUrl: process.env.FINNHUB_API_KEY
-                ? "wss://ws.finnhub." + "io?token=" + process.env.FINNHUB_API_KEY
+                ? "wss://ws.finnhub.io?token=" + process.env.FINNHUB_API_KEY
                 : null,
             usdToInr
         });
@@ -104,4 +120,3 @@ const server = app.listen(PORT, "0.0.0.0", () => {
 
 server.keepAliveTimeout = 120 * 1000;
 server.headersTimeout = 120 * 1000;
-
